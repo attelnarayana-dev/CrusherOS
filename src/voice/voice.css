@@ -1,0 +1,48 @@
+.crusher-voice-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.crusher-voice-wrapper > input,
+.crusher-voice-wrapper > textarea {
+  flex: 1;
+  min-width: 0;
+}
+
+.crusher-voice-button {
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  margin-left: 6px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  transition: all 0.15s ease;
+}
+
+.crusher-voice-button:hover {
+  transform: scale(1.04);
+}
+
+.crusher-voice-button.crusher-voice-listening {
+  animation: crusherVoicePulse 1s infinite;
+}
+
+@keyframes crusherVoicePulse {
+  0% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.08);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}

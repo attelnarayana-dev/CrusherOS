@@ -1,0 +1,382 @@
+import { useState } from "react";
+import { supabase } from "./lib/supabase";
+
+
+function Admin() {
+
+
+  const [ownerName,setOwnerName] = useState("");
+
+  const [crusherName,setCrusherName] = 
+useState("");
+
+  const [phone,setPhone] = useState("");
+
+  const [email,setEmail] = useState("");
+
+  const [password,setPassword] = useState("");
+
+  const [loading,setLoading] = useState(false);
+
+
+
+
+
+  async function createCustomer(){
+
+
+    if(
+      !ownerName ||
+      !crusherName ||
+      !phone ||
+      !email ||
+      !password
+    ){
+
+      alert("All fields required");
+
+      return;
+
+    }
+
+
+
+
+    setLoading(true);
+
+
+
+    try {
+
+
+
+      // 1. Create Auth User
+
+      const {
+        data:userData,
+        error:userError
+
+      } = await supabase.auth.signUp({
+
+        email,
+
+        password,
+
+      });
+
+
+
+      if(userError) throw userError;
+
+
+
+      const userId = userData.user?.id;
+
+
+
+      if(!userId){
+
+        throw new Error("User creation failed");
+
+      }
+
+
+
+
+
+      // 2. Create Organization
+
+      const {
+
+        data:orgData,
+
+        error:orgError
+
+      } = await supabase
+
+        .from("organizations")
+
+        .insert({
+
+          name: crusherName,
+
+          owner_name: ownerName,
+
+          mobile: phone,
+
+          email,
+
+          status:"active"
+
+        })
+
+        .select()
+
+        .single();
+
+
+
+
+
+      if(orgError) throw orgError;
+
+
+
+
+
+
+      // 3. Create Profile
+
+      await supabase
+
+        .from("profiles")
+
+        .insert({
+
+          id:userId,
+
+          organization_id:orgData.id,
+
+          full_name:ownerName,
+
+          role:"crusher_owner",
+
+          email
+
+        });
+
+
+
+
+
+
+
+      // 4. Create Customer
+
+      const {
+
+        error:customerError
+
+      } = await supabase
+
+        .from("customers")
+
+        .insert({
+
+          organization_id:orgData.id,
+
+          user_id:userId,
+
+          name:ownerName,
+
+          phone,
+
+          address:""
+
+        });
+
+
+
+
+
+
+      if(customerError) throw customerError;
+
+
+
+
+
+      alert("Customer created successfully ✅");
+
+
+
+      setOwnerName("");
+
+      setCrusherName("");
+
+      setPhone("");
+
+      setEmail("");
+
+      setPassword("");
+
+
+
+
+    }
+
+    catch(error:any){
+
+      alert(error.message);
+
+    }
+
+
+
+    setLoading(false);
+
+
+  }
+
+
+
+
+
+
+
+  return (
+
+    <div className="min-h-screen bg-zinc-100 
+p-10">
+
+
+      <div className="max-w-xl rounded-2xl 
+bg-white p-8 shadow">
+
+
+        <h1 className="text-3xl font-bold">
+
+          Super Admin Panel
+
+        </h1>
+
+
+
+        <p className="mt-2 text-zinc-500">
+
+          Create Crusher Customer Account
+
+        </p>
+
+
+
+
+
+        <div className="mt-6 space-y-4">
+
+
+
+          <input
+
+            className="h-12 w-full rounded-xl 
+border px-4"
+
+            placeholder="Owner Name"
+
+            value={ownerName}
+
+            
+onChange={(e)=>setOwnerName(e.target.value)}
+
+          />
+
+
+
+
+
+          <input
+
+            className="h-12 w-full rounded-xl 
+border px-4"
+
+            placeholder="Crusher Name"
+
+            value={crusherName}
+
+            
+onChange={(e)=>setCrusherName(e.target.value)}
+
+          />
+
+
+
+
+
+          <input
+
+            className="h-12 w-full rounded-xl 
+border px-4"
+
+            placeholder="Mobile"
+
+            value={phone}
+
+            
+onChange={(e)=>setPhone(e.target.value)}
+
+          />
+
+
+
+
+
+          <input
+
+            className="h-12 w-full rounded-xl 
+border px-4"
+
+            placeholder="Login Email"
+
+            value={email}
+
+            
+onChange={(e)=>setEmail(e.target.value)}
+
+          />
+
+
+
+
+
+          <input
+
+            className="h-12 w-full rounded-xl 
+border px-4"
+
+            placeholder="Password"
+
+            type="password"
+
+            value={password}
+
+            
+onChange={(e)=>setPassword(e.target.value)}
+
+          />
+
+
+
+
+
+          <button
+
+            onClick={createCustomer}
+
+            disabled={loading}
+
+            className="w-full rounded-xl 
+bg-orange-500 py-3 font-bold text-white"
+
+          >
+
+{loading ? "Creating..." : "Create Customer"}
+
+          </button>
+
+
+
+        </div>
+
+
+
+      </div>
+
+
+    </div>
+
+  );
+
+}
+
+
+export default Admin;

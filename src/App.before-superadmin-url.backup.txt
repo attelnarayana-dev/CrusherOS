@@ -1,0 +1,163 @@
+import { useEffect, useState } from "react";
+
+import Login from "./pages/Login";
+import SuperAdminLogin from 
+"./pages/SuperAdminLogin";
+import Admin from "./pages/Admin";
+
+import DashboardLayout from 
+"./layouts/DashboardLayout";
+
+import { supabase } from "./lib/supabase";
+
+
+function App() {
+
+  const [loading,setLoading] = useState(true);
+
+  const [user,setUser] = useState<any>(null);
+
+  const [showSuperAdmin,setShowSuperAdmin] = 
+useState(false);
+
+  const [showAdmin,setShowAdmin] = 
+useState(false);
+
+
+
+  useEffect(()=>{
+
+    checkUser();
+
+
+    const {
+      data:{subscription},
+    } = supabase.auth.onAuthStateChange(
+      (_event,session)=>{
+        setUser(session?.user ?? null);
+      }
+    );
+
+
+    return ()=>{
+
+      subscription.unsubscribe();
+
+    };
+
+
+  },[]);
+
+
+
+
+
+  async function checkUser(){
+
+    const {
+      data:{user},
+    } = await supabase.auth.getUser();
+
+
+    setUser(user);
+
+    setLoading(false);
+
+  }
+
+
+
+
+
+
+
+  if(loading){
+
+    return (
+
+      <div className="flex min-h-screen 
+items-center justify-center">
+
+        Loading...
+
+      </div>
+
+    );
+
+  }
+
+
+
+
+
+
+
+  if(showSuperAdmin){
+
+    return (
+
+      <SuperAdminLogin
+
+        openAdmin={()=>setShowAdmin(true)}
+
+      />
+
+    );
+
+  }
+
+
+
+
+
+
+  if(showAdmin){
+
+    return <Admin />;
+
+  }
+
+
+
+
+
+
+
+
+  if(!user){
+
+
+    return (
+
+      <Login
+
+        goSetup={checkUser}
+
+        
+openSuperAdmin={()=>setShowSuperAdmin(true)}
+
+      />
+
+    );
+
+
+  }
+
+
+
+
+
+
+
+  return (
+
+    <DashboardLayout />
+
+  );
+
+
+}
+
+
+
+export default App;

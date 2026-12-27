@@ -1,0 +1,501 @@
+import { useEffect, useState } from "react";
+import { supabase } from "../lib/supabase";
+
+
+import CrusherProfile from "../components/CrusherProfile";
+
+
+
+import ProductionForm from "../components/ProductionForm";
+import SalesForm from "../components/SalesForm";
+import ExpenseForm from "../components/ExpenseForm";
+
+
+import ProductionHistory from "../components/ProductionHistory";
+import SalesHistory from "../components/SalesHistory";
+import ExpenseHistory from "../components/ExpenseHistory";
+
+
+
+
+
+function Dashboard(){
+
+
+
+  const [totalProduction,setTotalProduction] = useState(0);
+
+  const [todaySales,setTodaySales] = useState(0);
+
+  const [todayPaid,setTodayPaid] = useState(0);
+
+  const [todayExpenses,setTodayExpenses] = useState(0);
+
+
+
+
+
+
+
+
+  useEffect(()=>{
+
+
+    loadDashboard();
+
+
+  },[]);
+
+
+
+
+
+
+
+
+  async function loadDashboard(){
+
+
+  const today = new Date()
+  .toLocaleDateString("en-CA");
+
+
+
+
+
+
+
+    const {data:production}=await supabase
+
+      .from("production_records")
+
+      .select("quantity,created_at");
+
+
+
+
+
+    const productionTotal = production
+
+      ?.filter((item)=>
+
+      new Date(item.created_at)
+  .toLocaleDateString("en-CA") === today
+
+      )
+
+      .reduce(
+
+        (sum,item)=>
+
+          sum + Number(item.quantity || 0),
+
+        0
+
+      ) || 0;
+
+
+
+
+
+    setTotalProduction(productionTotal);
+
+
+
+
+
+
+
+
+
+    const {data:sales}=await supabase
+
+      .from("sales_records")
+
+      .select("amount,paid_amount,created_at");
+
+
+
+
+
+    const salesTotal = sales
+
+      ?.filter((item)=>
+
+        new Date(item.created_at)
+  .toLocaleDateString("en-CA") === today
+
+      )
+
+      .reduce(
+
+        (sum,item)=>
+
+          sum + Number(item.amount || 0),
+
+        0
+
+      ) || 0;
+
+
+     const paidTotal = sales
+  ?.filter((item)=>
+    new Date(item.created_at)
+      .toLocaleDateString("en-CA") === today
+  )
+  .reduce(
+    (sum,item)=>
+      sum + Number(item.paid_amount || 0),
+    0
+  ) || 0;
+
+
+setTodayPaid(paidTotal);
+
+
+    setTodaySales(salesTotal);
+
+
+
+
+
+
+
+
+
+    const {data:expenses}=await supabase
+
+      .from("expense_records")
+
+      .select("amount,created_at");
+
+
+
+
+
+    const expenseTotal = expenses
+
+      ?.filter((item)=>
+
+        new Date(item.created_at)
+  .toLocaleDateString("en-CA") === today
+
+      )
+
+      .reduce(
+
+        (sum,item)=>
+
+          sum + Number(item.amount || 0),
+
+        0
+
+      ) || 0;
+
+
+      const {data:diesel}=await supabase
+
+  .from("diesel_records")
+
+  .select("total_amount,created_at");
+
+
+const dieselTotal = diesel
+
+  ?.filter((item)=>
+   new Date(item.created_at)
+  .toLocaleDateString("en-CA") === today
+  )
+
+  .reduce(
+
+    (sum,item)=>
+      sum + Number(item.total_amount || 0),
+
+    0
+
+  ) || 0;
+
+
+    setTodayExpenses(
+  expenseTotal + dieselTotal
+);
+
+
+
+  }
+
+
+
+
+
+
+
+   const profit = todayPaid - todayExpenses;
+
+return (
+  <div className="p-6">
+
+
+
+    <h1 className="text-3xl font-extrabold text-gray-800">
+      Dashboard
+    </h1>
+
+
+   
+
+
+
+
+
+
+
+
+
+      {/* Crusher Details */}
+
+
+      <div className="mt-6">
+
+        <CrusherProfile />
+
+      </div>
+
+
+
+
+
+
+
+
+      {/* Stock */}
+
+
+      <div className="mt-6">
+
+
+      </div>
+
+
+
+
+
+
+
+
+      {/* Stock Sync */}
+
+
+      <div className="mt-6">
+
+        
+
+      </div>
+
+
+
+
+
+
+
+
+
+      {/* Dashboard Cards */}
+
+
+      <div className="mt-6 grid gap-5 md:grid-cols-5">
+
+
+
+        <div className="rounded-2xl bg-white p-5 shadow">
+
+
+          <p>
+
+            మొత్తం ఉత్పత్తి
+
+          </p>
+
+
+
+          <h2 className="text-3xl font-bold">
+
+            {totalProduction} టన్నులు
+
+          </h2>
+
+
+        </div>
+
+
+
+
+
+
+
+
+        <div className="rounded-2xl bg-white p-5 shadow">
+
+  <p>
+    ఈరోజు అమ్మకాలు
+  </p>
+
+  <h2 className="text-3xl font-bold">
+    ₹{todaySales}
+  </h2>
+
+</div>
+
+
+<div className="rounded-2xl bg-white p-5 shadow">
+
+  <p>
+    చెల్లించిన మొత్తం
+  </p>
+
+  <h2 className="text-3xl font-bold text-green-600">
+    ₹{todayPaid.toLocaleString()}
+  </h2>
+
+</div>
+
+      
+
+        <div className="rounded-2xl bg-white p-5 shadow">
+
+
+          <p>
+
+            ఈరోజు ఖర్చులు
+
+          </p>
+
+
+
+          <h2 className="text-3xl font-bold">
+
+            ₹{todayExpenses}
+
+          </h2>
+
+
+        </div>
+
+
+
+
+
+
+
+
+        <div className="rounded-2xl bg-white p-5 shadow">
+
+
+          <p>
+
+            అంచనా లాభం
+
+          </p>
+
+
+
+          <h2 className="text-3xl font-bold">
+
+            ₹{profit}
+
+          </h2>
+
+
+        </div>
+
+
+
+
+      </div>
+
+
+
+
+
+
+
+
+
+      {/* Forms */}
+
+
+      <div className="mt-8 space-y-8">
+
+
+
+
+
+        <ProductionForm
+
+          onSave={loadDashboard}
+
+        />
+
+
+
+
+
+        <SalesForm
+
+          onSave={loadDashboard}
+
+        />
+
+
+
+
+
+        <ExpenseForm
+
+          onSave={loadDashboard}
+
+        />
+
+
+
+
+
+
+
+        <ProductionHistory />
+
+
+
+
+
+        <SalesHistory />
+
+
+
+
+
+        <ExpenseHistory />
+
+
+
+
+
+      </div>
+
+
+
+
+
+
+    </div>
+
+  );
+
+
+}
+
+
+
+
+export default Dashboard;
